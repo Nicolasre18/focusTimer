@@ -73,7 +73,9 @@ public sealed class SettingsStore : ISettingsStore
         };
 
         using var connection = _database.Open();
+        using var transaction = connection.BeginTransaction();
         using var command = connection.CreateCommand();
+        command.Transaction = transaction;
         command.CommandText = """
             INSERT INTO setting (key, value) VALUES ($key, $value)
             ON CONFLICT(key) DO UPDATE SET value = excluded.value;
@@ -86,6 +88,7 @@ public sealed class SettingsStore : ISettingsStore
             value.Value = pair.Value;
             command.ExecuteNonQuery();
         }
+        transaction.Commit();
     }
 
     public void ClearHistory() => _database.ClearHistory();

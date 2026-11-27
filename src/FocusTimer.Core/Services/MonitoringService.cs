@@ -23,6 +23,7 @@ public sealed class MonitoringService
     private long _openIdleId;
     private long _idleSessionId;
     private long _lastTickMs;
+    private DateTimeOffset? _lastTickAt;
     private DateTimeOffset _lastFlush;
     private CancellationTokenSource? _cts;
 
@@ -45,6 +46,7 @@ public sealed class MonitoringService
         _blocking = blocking;
         var ownProcess = Process.GetCurrentProcess().ProcessName + ".exe";
         _excluded = new HashSet<string>(excludedProcesses ?? [ownProcess], StringComparer.OrdinalIgnoreCase);
+        _idleProbe.SessionLocked += OnSessionLocked;
     }
 
     public ForegroundInfo? LastForeground { get; private set; }
@@ -79,14 +81,21 @@ public sealed class MonitoringService
     public void ProcessTick()
     {
         var now = _clock.UtcNow;
-        _coordinator.CompleteIfDue();
-
         var tick = _clock.TickMs;
-        if (_lastTickMs != 0 && tick - _lastTickMs > SleepGapMs)
+
+        // Un hueco anómalo entre ticks indica suspensión. Se pausa en el último
+        // instante observado para que el tiempo dormido no consuma el bloque.
+        if (_lastTickMs != 0 && _lastTickAt is not null && tick - _lastTickMs > SleepGapMs)
         {
-            _coordinator.Pause();
+            var beforeSleep = _lastTickAt.Value;
+            CloseAll(beforeSleep);
+            _coordinator.Pause(beforeSleep);
+            LastForeground = null;
         }
         _lastTickMs = tick;
+        _lastTickAt = now;
+
+        _coordinator.CompleteIfDue();
 
         var state = _coordinator.State;
         if (!_idlePolicy.ShouldTrack(state))
@@ -153,6 +162,14 @@ public sealed class MonitoringService
             _lastFlush = now;
             _coordinator.UpdateHeartbeat();
         }
+    }
+
+    private void OnSessionLocked(object? sender, EventArgs e)
+    {
+        var now = _clock.UtcNow;
+        CloseAll(now);
+        _coordinator.Pause(now);
+        LastForeground = null;
     }
 
     private bool IsExcluded(string processName) =>

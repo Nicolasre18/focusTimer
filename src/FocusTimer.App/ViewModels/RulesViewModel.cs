@@ -20,6 +20,9 @@ public sealed partial class RulesViewModel : ObservableObject
     [ObservableProperty] private string? _newTitlePattern;
     [ObservableProperty] private string _newAction = "Minimizar";
     [ObservableProperty] private string _message = string.Empty;
+    [ObservableProperty] private long _editingId;
+    [ObservableProperty] private bool _isEditing;
+    [ObservableProperty] private string _saveLabel = "Añadir regla";
 
     public IReadOnlyList<string> Actions => ["Minimizar", "Cerrar"];
 
@@ -52,7 +55,7 @@ public sealed partial class RulesViewModel : ObservableObject
                     var name = process.ProcessName;
                     if (!string.IsNullOrWhiteSpace(name))
                     {
-                        processes.Add(name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? name : name + ".exe");
+                        processes.Add(WithExe(name));
                     }
                 }
                 catch (InvalidOperationException)
@@ -72,33 +75,76 @@ public sealed partial class RulesViewModel : ObservableObject
     [RelayCommand]
     private void AddRule()
     {
-        var process = NewProcess.Trim();
-        if (process.Length == 0)
+        var process = WithExe(NewProcess.Trim());
+        if (string.IsNullOrWhiteSpace(NewProcess))
         {
             Message = "Escribe o selecciona un proceso.";
             return;
         }
-        if (!process.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-        {
-            process += ".exe";
-        }
 
         var pattern = string.IsNullOrWhiteSpace(NewTitlePattern) ? null : NewTitlePattern.Trim();
         var action = NewAction == "Cerrar" ? BlockAction.Close : BlockAction.Minimize;
-        _ruleStore.Add(new AppRule
+        var existing = EditingId == 0 ? null : _ruleStore.GetAll().FirstOrDefault(r => r.Id == EditingId);
+        if (existing is null)
         {
-            ProcessName = process,
-            TitlePattern = pattern,
-            Action = action,
-            Enabled = true,
-            CreatedAt = DateTimeOffset.Now
-        });
+            _ruleStore.Add(new AppRule
+            {
+                ProcessName = process,
+                TitlePattern = pattern,
+                Action = action,
+                Enabled = true,
+                CreatedAt = DateTimeOffset.Now
+            });
+        }
+        else
+        {
+            existing.ProcessName = process;
+            existing.TitlePattern = pattern;
+            existing.Action = action;
+            _ruleStore.Update(existing);
+        }
         _blocking.RefreshRules();
-        NewProcess = string.Empty;
-        NewTitlePattern = null;
-        Message = $"Regla para {process} añadida.";
+        ClearEditor();
+        Message = $"Regla para {process} {(existing is null ? "añadida" : "actualizada")}.";
         Refresh();
     }
+
+    [RelayCommand]
+    private void EditRule(RuleRow row)
+    {
+        var rule = _ruleStore.GetAll().FirstOrDefault(r => r.Id == row.Id);
+        if (rule is null)
+        {
+            return;
+        }
+        EditingId = rule.Id;
+        IsEditing = true;
+        NewProcess = rule.ProcessName;
+        NewTitlePattern = rule.TitlePattern;
+        NewAction = rule.Action == BlockAction.Close ? "Cerrar" : "Minimizar";
+        SaveLabel = "Guardar cambios";
+        Message = $"Editando la regla de {rule.ProcessName}.";
+    }
+
+    [RelayCommand]
+    private void CancelEdit()
+    {
+        ClearEditor();
+        Message = "Edición cancelada.";
+    }
+
+    private void ClearEditor()
+    {
+        EditingId = 0;
+        IsEditing = false;
+        NewProcess = string.Empty;
+        NewTitlePattern = null;
+        NewAction = "Minimizar";
+        SaveLabel = "Añadir regla";
+    }
+
+    private static string WithExe(string name) =>
+        name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? name : name + ".exe";
 
     [RelayCommand]
     private void ToggleRule(RuleRow row)

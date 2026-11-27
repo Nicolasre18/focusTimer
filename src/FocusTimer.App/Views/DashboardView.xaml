@@ -21,7 +21,7 @@
                 </StackPanel>
             </Grid>
 
-            <UniformGrid Columns="5" Margin="0,0,0,16">
+            <UniformGrid Columns="4" Margin="0,0,0,16">
                 <Border Style="{StaticResource Card}" Margin="0,0,8,0">
                     <StackPanel>
                         <TextBlock Text="TIEMPO MONITORIZADO" Style="{StaticResource Caption}"/>
@@ -54,14 +54,6 @@
                                    FontSize="27" Foreground="{StaticResource Alert}" Margin="0,10,0,0"/>
                         <TextBlock Text="{Binding Interceptions, StringFormat='{}{0} intercepciones'}"
                                    Style="{StaticResource Caption}" Margin="0,4,0,0"/>
-                    </StackPanel>
-                </Border>
-                <Border Style="{StaticResource Card}" Margin="8,0,0,0">
-                    <StackPanel>
-                        <TextBlock Text="SEÑAL" Style="{StaticResource Caption}"/>
-                        <TextBlock Text="{Binding Interceptions}" FontFamily="Bahnschrift,Segoe UI"
-                                   FontSize="27" Foreground="{StaticResource Copper}" Margin="0,10,0,0"/>
-                        <TextBlock Text="Interrupciones evitadas" Style="{StaticResource Caption}" Margin="0,4,0,0"/>
                     </StackPanel>
                 </Border>
             </UniformGrid>

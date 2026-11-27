@@ -42,10 +42,10 @@
 
 ## 7. Verificación final y entrega
 
-- [x] 7.1 Escribir `docs/qa.md` con el checklist manual de Win32 (ventana activa, minimizar, cerrar amable, inactividad, suspensión, bandeja, atajo, DST/medianoche) y ejecutarlo; registrar resultados. Verificar que cada caso tenga resultado observado.
+- [x] 7.1 Escribir `docs/qa.md` con el checklist manual de Win32 (ventana activa, minimizar, cerrar amable, inactividad, suspensión, bandeja, atajo, DST/medianoche), ejecutar los casos posibles en el entorno y registrar resultados y limitaciones. Verificar que cada caso tenga resultado observado o una limitación explicada (suspensión real, DST y avisos reales quedan documentados como no ejecutados).
 - [x] 7.2 Ejecutar `dotnet build FocusTimer.sln -c Release`, `dotnet test FocusTimer.sln` y `openspec validate add-focus-timer-mvp --strict`; publicar con `dotnet publish src/FocusTimer.App -c Release -r win-x64 --self-contained true -o publish`. Verificar que los tres comandos pasan y que `publish/FocusTimer.exe` inicia sin .NET instalado en la máquina de destino (comprobación manual).
 
 ## Workflow follow-up
 
-- Revisar el cambio con `code-review` antes de archivarlo.
+- Revisión `code-review` completada (estándares y especificación): se corrigieron la edición de reglas, la pausa al bloquear la sesión y tras suspensión, el texto del overlay, el refresco de la bandeja, el alcance del atajo, el recorte del CSV al día, las transacciones multisedente, la exclusión de la ventana del shell y los artefactos de depuración versionados. Las decisiones de arquitectura se registraron en `docs/adr/`.
 - Archivar el cambio con `openspec archive add-focus-timer-mvp` cuando la revisión y la QA estén completas.

@@ -7,6 +7,7 @@
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
         <conv:InverseBoolConverter x:Key="InverseBoolConverter"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
         <SolidColorBrush x:Key="Graphite" Color="#15171A"/>
         <SolidColorBrush x:Key="Surface" Color="#1C1F23"/>
         <SolidColorBrush x:Key="Elevated" Color="#24282D"/>

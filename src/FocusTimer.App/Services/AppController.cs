@@ -133,11 +133,9 @@ public sealed class AppController : IDisposable
                     _coordinator.StartFocus();
                     break;
                 case SessionState.FocusRunning:
-                case SessionState.BreakRunning:
                     _coordinator.Pause();
                     break;
                 case SessionState.FocusPaused:
-                case SessionState.BreakPaused:
                     _coordinator.Resume();
                     break;
             }
@@ -205,10 +203,14 @@ public sealed class AppController : IDisposable
         var toggleLabel = state switch
         {
             SessionState.Idle => "Iniciar enfoque",
-            SessionState.FocusPaused or SessionState.BreakPaused => "Reanudar",
-            _ => "Pausar enfoque"
+            SessionState.FocusPaused => "Reanudar enfoque",
+            SessionState.FocusRunning => "Pausar enfoque",
+            _ => "En descanso"
         };
-        _menu.Items.Add(new System.Windows.Forms.ToolStripMenuItem(toggleLabel, null, (_, _) => ToggleFocus()));
+        _menu.Items.Add(new System.Windows.Forms.ToolStripMenuItem(toggleLabel, null, (_, _) => ToggleFocus())
+        {
+            Enabled = state is SessionState.Idle or SessionState.FocusRunning or SessionState.FocusPaused
+        });
 
         _menu.Items.Add(new System.Windows.Forms.ToolStripMenuItem(
             "Iniciar descanso", null, (_, _) => RunOnUi(() => _coordinator.StartBreak())));

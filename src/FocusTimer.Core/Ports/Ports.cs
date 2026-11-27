@@ -69,6 +69,7 @@ public interface ISessionCoordinator
     bool StartFocus();
     bool StartBreak();
     bool Pause();
+    bool Pause(DateTimeOffset at);
     bool Resume();
     bool Stop();
     Session? CompleteIfDue();

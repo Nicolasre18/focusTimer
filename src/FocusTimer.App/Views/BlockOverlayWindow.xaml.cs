@@ -25,7 +25,7 @@ public partial class BlockOverlayWindow : System.Windows.Window
     {
         ProcessText.Text = processName;
         var verb = action == BlockAction.Close ? "cerrada" : "minimizada";
-        MessageText.Text = $"Ventana {verb} durante el enfoque: {Trim(title, 90)}";
+        MessageText.Text = $"Vuelve al enfoque. Ventana {verb}: {Trim(title, 90)}";
         if (!IsVisible)
         {
             Show();

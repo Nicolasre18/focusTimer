@@ -168,13 +168,16 @@ public sealed class UsageStore : IUsageStore
     public void CloseOpenRecords(DateTimeOffset end)
     {
         using var connection = _database.Open();
+        using var transaction = connection.BeginTransaction();
         using var command = connection.CreateCommand();
+        command.Transaction = transaction;
         command.CommandText = """
             UPDATE usage_interval SET ended_at = $end WHERE ended_at IS NULL;
             UPDATE idle_period SET ended_at = $end WHERE ended_at IS NULL;
             """;
         command.Parameters.AddWithValue("$end", Db.Format(end));
         command.ExecuteNonQuery();
+        transaction.Commit();
     }
 
     public IReadOnlyList<UsageInterval> GetIntervals(DateTimeOffset fromUtc, DateTimeOffset toUtc)

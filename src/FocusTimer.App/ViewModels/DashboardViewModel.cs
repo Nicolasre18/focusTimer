@@ -76,7 +76,8 @@ public sealed partial class DashboardViewModel : ObservableObject
 
         var metrics = DailyAggregator.Aggregate(day, intervals, events, sessions, _rules);
         _dayIntervals = intervals
-            .Where(i => (i.EndedAt ?? dayEnd) > dayStart && i.StartedAt < dayEnd)
+            .Select(i => ClipToDay(i, dayStart, dayEnd))
+            .OfType<UsageInterval>()
             .ToList();
 
         DateLabel = day.ToString("dddd, d 'de' MMMM 'de' yyyy", CultureInfo.GetCultureInfo("es-ES"));
@@ -205,6 +206,17 @@ public sealed partial class DashboardViewModel : ObservableObject
 
     private static double Position(DateTime instant, DateTime dayStart) =>
         Math.Clamp((instant - dayStart).TotalMinutes / 1440.0, 0, 1);
+
+    private static UsageInterval? ClipToDay(UsageInterval interval, DateTimeOffset dayStart, DateTimeOffset dayEnd)
+    {
+        var start = interval.StartedAt < dayStart ? dayStart : interval.StartedAt;
+        var end = interval.EndedAt ?? dayEnd;
+        if (end > dayEnd)
+        {
+            end = dayEnd;
+        }
+        return end <= start ? null : interval with { StartedAt = start, EndedAt = end };
+    }
 
     private static (DateTimeOffset Start, DateTimeOffset End) DayBounds(DateOnly day)
     {

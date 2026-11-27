@@ -53,12 +53,14 @@ public sealed class SessionCoordinator : ISessionCoordinator
 
     public bool StartBreak() => Start(SessionKind.Break, Settings.BreakMinutes);
 
-    public bool Pause()
+    public bool Pause() => Pause(_clock.UtcNow);
+
+    public bool Pause(DateTimeOffset at)
     {
         bool changed;
         lock (_gate)
         {
-            changed = _machine.Pause(_clock.UtcNow);
+            changed = _machine.Pause(at);
             if (changed && _machine.Current is not null)
             {
                 _sessionStore.Update(_machine.Current);

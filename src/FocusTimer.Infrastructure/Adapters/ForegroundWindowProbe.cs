@@ -16,7 +16,7 @@ public sealed class ForegroundWindowProbe : IForegroundWindowProbe
     public ForegroundInfo? GetForeground()
     {
         var handle = GetForegroundWindow();
-        if (handle == IntPtr.Zero)
+        if (handle == IntPtr.Zero || IsShellWindow(handle))
         {
             return null;
         }
@@ -60,6 +60,14 @@ public sealed class ForegroundWindowProbe : IForegroundWindowProbe
         }
     });
 
+    private static bool IsShellWindow(IntPtr handle)
+    {
+        var buffer = new StringBuilder(64);
+        _ = GetClassName(handle, buffer, buffer.Capacity);
+        var className = buffer.ToString();
+        return className is "Progman" or "WorkerW" or "Shell_TrayWnd";
+    }
+
     private static string ReadTitle(IntPtr handle)
     {
         var buffer = new StringBuilder(MaxTitleLength + 1);
@@ -76,4 +84,7 @@ public sealed class ForegroundWindowProbe : IForegroundWindowProbe
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int maxCount);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassName(IntPtr hWnd, StringBuilder className, int maxCount);
 }

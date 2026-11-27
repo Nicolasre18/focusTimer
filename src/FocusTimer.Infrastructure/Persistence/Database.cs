@@ -30,7 +30,9 @@ public sealed class Database : IDisposable
     public void ClearHistory()
     {
         using var connection = Open();
+        using var transaction = connection.BeginTransaction();
         using var command = connection.CreateCommand();
+        command.Transaction = transaction;
         command.CommandText = """
             DELETE FROM usage_interval;
             DELETE FROM idle_period;
@@ -38,6 +40,7 @@ public sealed class Database : IDisposable
             DELETE FROM session;
             """;
         command.ExecuteNonQuery();
+        transaction.Commit();
     }
 
     private void Initialize()
@@ -61,6 +64,8 @@ public sealed class Database : IDisposable
 
         using (var schema = connection.CreateCommand())
         {
+            using var transaction = connection.BeginTransaction();
+            schema.Transaction = transaction;
             schema.CommandText = """
                 CREATE TABLE IF NOT EXISTS setting (
                     key TEXT PRIMARY KEY,
@@ -116,6 +121,7 @@ public sealed class Database : IDisposable
                 PRAGMA user_version = 1;
                 """;
             schema.ExecuteNonQuery();
+            transaction.Commit();
         }
     }
 

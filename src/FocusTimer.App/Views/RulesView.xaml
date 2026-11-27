@@ -30,8 +30,12 @@
                         <ComboBox ItemsSource="{Binding Actions}" SelectedItem="{Binding NewAction}"
                                   Height="34" Margin="0,0,0,18" Foreground="{StaticResource MainText}"
                                   Background="{StaticResource Graphite}" BorderBrush="{StaticResource Line}"/>
-                        <Button Content="Añadir regla" Style="{StaticResource PrimaryButton}"
+                        <Button Content="{Binding SaveLabel}" Style="{StaticResource PrimaryButton}"
                                 Command="{Binding AddRuleCommand}"/>
+                        <Button Content="Cancelar edición" Style="{StaticResource SecondaryButton}"
+                                Margin="8,0,0,0" Padding="10,0" FontSize="12"
+                                Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}}"
+                                Command="{Binding CancelEditCommand}"/>
                         <TextBlock Text="{Binding Message}" Foreground="{StaticResource Teal}"
                                    FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0" MinHeight="30"/>
                     </StackPanel>
@@ -59,10 +63,13 @@
                                             </DataTemplate>
                                         </GridViewColumn.CellTemplate>
                                     </GridViewColumn>
-                                    <GridViewColumn Header="Controles" Width="170">
+                                    <GridViewColumn Header="Controles" Width="250">
                                         <GridViewColumn.CellTemplate>
                                             <DataTemplate>
                                                 <StackPanel Orientation="Horizontal">
+                                                    <Button Content="Editar" FontSize="11" Padding="6,3" Margin="0,0,6,0"
+                                                        Command="{Binding DataContext.EditRuleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"/>
                                                     <Button Content="Activar/desactivar" FontSize="11" Padding="6,3" Margin="0,0,6,0"
                                                             Command="{Binding DataContext.ToggleRuleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                             CommandParameter="{Binding}"/>

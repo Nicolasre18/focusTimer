@@ -6,8 +6,8 @@ Fecha: 2026-11-26. Entorno: Windows, .NET 8 SDK, publicación `win-x64` autocont
 
 | Comando | Resultado observado |
 |---|---|
-| `dotnet build FocusTimer.sln -c Release --nologo` | Compilación correcta: 0 errores, 0 advertencias. |
-| `dotnet test FocusTimer.sln --nologo` | `Passed! - Failed: 0, Passed: 32, Skipped: 0, Total: 32`. |
+| `dotnet build FocusTimer.sln -c Release --nologo` | Compilación correcta: 0 errores, 0 advertencias. Actúa como typechecker de C# y valida XAML; el repo no tiene un linter independiente configurado. |
+| `dotnet test FocusTimer.sln --nologo` | `Passed! - Failed: 0, Passed: 34, Skipped: 0, Total: 34`. |
 | `openspec validate add-focus-timer-mvp --strict` | `Change 'add-focus-timer-mvp' is valid`. |
 | `dotnet publish src/FocusTimer.App -c Release -r win-x64 --self-contained true -o publish` | Genera `publish/FocusTimer.exe` y el runtime completo sin depender del SDK en el equipo destino. |
 
@@ -25,6 +25,14 @@ Durante el QA se detectaron y corrigieron tres defectos:
 1. Ciclo de DI `AppController -> MainViewModel -> SettingsViewModel -> AppController`. Resuelto con `Lazy<AppController>`.
 2. La navegación por UI no refrescaba Panel/Reglas/Ajustes: la lógica estaba solo en el comando `Navigate`. Movida a `OnSelectedItemChanged`.
 3. Consultas SQLite mezclaban offsets (`-05:00` vs `+00:00`) y comparaban texto, excluyendo intervalos del día. `Db.Format` normaliza todo a UTC y se añadió un test de regresión.
+
+Tras la revisión de código (`code-review`, ejes estándares y especificación) se corrigieron además:
+
+- Edición de reglas existentes desde la UI (antes solo se podían añadir, activar y eliminar).
+- Pausa inmediata al bloquear la sesión de Windows y pausa en el último tick observado tras una suspensión, para que el tiempo dormido no consuma el enfoque; dos tests de regresión nuevos.
+- Texto del overlay «Vuelve al enfoque», refresco del tiempo restante en la bandeja y alcance del atajo global limitado al enfoque.
+- Exportación CSV recortada al día seleccionado (incluidos intervalos que cruzan medianoche).
+- Transacciones cortas en escrituras multisedente, exclusión de la ventana del shell, ADRs en `docs/adr/` y eliminación de `err.txt`/`out.txt`.
 
 ## 3. Adaptadores Win32 (`tools/ProbeHarness`)
 

@@ -16,8 +16,11 @@ public class ServiceTests
         fixture.Coordinator.StartFocus();
 
         fixture.Monitoring.ProcessTick();
-        fixture.Clock.Advance(TimeSpan.FromMinutes(1));
-        fixture.Monitoring.ProcessTick();
+        for (var i = 0; i < 6; i++)
+        {
+            fixture.Clock.Advance(TimeSpan.FromSeconds(10));
+            fixture.Monitoring.ProcessTick();
+        }
 
         var interval = Assert.Single(fixture.Usage.Intervals);
         Assert.Equal("code.exe", interval.ProcessName);
@@ -103,6 +106,37 @@ public class ServiceTests
         Assert.Equal(SessionStatus.Interrupted, session.Status);
         Assert.NotNull(session.EndedAt);
         Assert.Equal(SessionState.Idle, fixture.Coordinator.State);
+    }
+
+    [Fact]
+    public void Sleep_Gap_Pauses_At_Last_Tick_Without_Consuming_Focus_Time()
+    {
+        var fixture = CreateFixture();
+        fixture.Coordinator.StartFocus();
+        fixture.Monitoring.ProcessTick();
+        var remaining = fixture.Coordinator.Remaining;
+
+        fixture.Clock.Advance(TimeSpan.FromMinutes(10));
+        fixture.Monitoring.ProcessTick();
+
+        Assert.Equal(SessionState.FocusPaused, fixture.Coordinator.State);
+        Assert.Equal(remaining, fixture.Coordinator.Remaining);
+        fixture.Coordinator.Resume();
+        Assert.Equal(remaining, fixture.Coordinator.Remaining);
+    }
+
+    [Fact]
+    public void Session_Lock_Pauses_Focus_Immediately()
+    {
+        var fixture = CreateFixture();
+        fixture.Coordinator.StartFocus();
+        fixture.Monitoring.ProcessTick();
+        var remaining = fixture.Coordinator.Remaining;
+
+        fixture.Idle.Lock();
+
+        Assert.Equal(SessionState.FocusPaused, fixture.Coordinator.State);
+        Assert.Equal(remaining, fixture.Coordinator.Remaining);
     }
 
     private static Fixture CreateFixture()

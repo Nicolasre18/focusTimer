@@ -49,7 +49,7 @@ FocusTimer.sln
 - `app_rule(id, process_name, title_pattern, action, enabled, created_at)`
 - `setting(key, value)`
 
-Fechas en UTC (ISO-8601); la agregación convierte a hora local y reparte intervalos que cruzan medianoche. `PRAGMA user_version` controla la versión del esquema. Todas las escrituras usan transacciones cortas y `WAL`.
+Fechas en UTC (ISO-8601); la agregación convierte a hora local y reparte intervalos que cruzan medianoche. `PRAGMA user_version` controla la versión del esquema. Las operaciones que agrupan varias sentencias (creación del esquema, guardado de ajustes, cierre de registros abiertos y borrado de historial) usan transacciones cortas; las escrituras de una sola sentencia son atómicas por sí mismas. Se activa `WAL`.
 
 ### 4. Reloj y detección de suspensión
 

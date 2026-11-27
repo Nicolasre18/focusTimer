@@ -99,6 +99,8 @@ public sealed partial class FocusViewModel : ObservableObject, IDisposable
             ActiveProcess = foreground.ProcessName;
             ActiveTitle = Trim(foreground.Title, 90);
         }
+
+        _coordinator.RefreshTray();
     }
 
     [RelayCommand(CanExecute = nameof(CanStart))]
