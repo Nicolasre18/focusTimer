@@ -69,13 +69,15 @@ Hotkey registered: True
 
 ## 5. Panel y exportación CSV
 
-Tras corregir la normalización UTC, el Panel muestra `top apps` (`chrome.exe`, `Notepad.exe`) con los intervalos grabados. La exportación se ejecutó desde el botón **Exportar CSV**, se completó el diálogo nativo y se generó un archivo con cabecera:
+Tras corregir la normalización UTC, el Panel muestra `top apps` (`chrome.exe`, `Notepad.exe`) con los intervalos grabados. La exportación se ejecutó desde el botón **Exportar CSV**; el diálogo nativo se completó aceptando el nombre propuesto (`focustimer-2026-11-26.csv`) y se generó un archivo con cabecera:
 
 ```
 fecha,fase,proceso,titulo,duracion_segundos,distractora
 2026-11-26 20:08:00,enfoque,chrome.exe,Taller_Comparacion_Modelos_ML (1).ipynb - Colab - Google Chrome,1,no
 ...
 ```
+
+La automatización no logró enfocar de forma fiable el campo de ruta del diálogo común de Windows; el flujo se validó aceptando el nombre propuesto. La escritura en una ruta arbitraria queda como comprobación manual pendiente.
 
 ## 6. Cobertura por pruebas unitarias
 
@@ -84,7 +86,7 @@ fecha,fase,proceso,titulo,duracion_segundos,distractora
 - `IdlePolicy`: solo bloquea durante enfoque en curso.
 - `DailyAggregator`: KPIs, ranking, distractores y cruce de medianoche.
 - Persistencia SQLite: esquema, WAL, `user_version`, ida y vuelta de sesiones, intervalos, eventos, ajustes, reglas y consultas con offsets mixtos.
-- Orquestación: flush incremental, recuperación de sesiones huérfanas, decisión de bloqueo y limitación de avisos.
+- Orquestación: flush incremental, recuperación de sesiones huérfanas, decisión de bloqueo, limitación de avisos, pausa por suspensión y bloqueo de sesión de Windows.
 
 ## 7. Límites de la verificación automatizada
 
@@ -93,7 +95,8 @@ Los siguientes casos dependen de interacción humana o del entorno y quedan regi
 - Overlay y sonido al interceptar una aplicación real.
 - Suspensión/reanudación del equipo y cambio de sesión de Windows.
 - Cruce de medianoche/DST con datos reales (sí cubierto con tests sintéticos).
+- Guardado del CSV en una ruta elegida interactivamente (sí verificado con el nombre propuesto por el diálogo).
 
 ## 8. Resultado global
 
-**MVP listo para revisión de código.** No se archiva el cambio de OpenSpec hasta completar el follow-up de `code-review`.
+**MVP revisado, corregido y verificado.** La revisión de estándares y especificación se completó; sus hallazgos quedaron resueltos y registrados en `docs/adr/`, `tasks.md` y este documento. El cambio de OpenSpec se archiva a continuación.
