@@ -1,11 +1,10 @@
 # activity-tracking Specification
 
-
 ## Purpose
 
 Registrar en el equipo qué aplicación tiene el foco durante las sesiones para convertir ese tiempo en métricas útiles sin recoger información privada ni afectar al rendimiento del sistema.
-## Requirements
 
+## Requirements
 
 ### Requirement: Muestreo de la ventana activa
 El sistema SHALL observar periódicamente la ventana en primer plano y SHALL registrar el nombre del proceso y el título de esa ventana mientras una sesión esté en curso.

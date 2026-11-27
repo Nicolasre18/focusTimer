@@ -1,11 +1,10 @@
 # daily-metrics Specification
 
-
 ## Purpose
 
 Convertir las sesiones y el uso registrado en una vista diaria clara que permita evaluar cuánto tiempo se trabajó, en qué aplicaciones y cuántas distracciones se intercepcionaron.
-## Requirements
 
+## Requirements
 
 ### Requirement: Métricas del día
 El sistema SHALL mostrar, para un día local seleccionado, tiempo monitoreado, desglose enfoque/descanso, tiempo en aplicaciones marcadas como distractoras, intercepciones y sesiones de enfoque completadas.

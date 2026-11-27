@@ -1,11 +1,10 @@
 # distraction-blocking Specification
 
-
 ## Purpose
 
 Evitar que las aplicaciones que la persona marca como distractoras interrumpan un bloque de enfoque, con acciones visibles y reversibles que no destruyan trabajo sin guardar.
-## Requirements
 
+## Requirements
 
 ### Requirement: Definición de reglas
 El sistema SHALL permitir crear, editar y desactivar reglas compuestas por un proceso y, opcionalmente, un texto que debe aparecer en el título de la ventana, con una acción por regla.

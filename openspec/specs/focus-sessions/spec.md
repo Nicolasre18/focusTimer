@@ -1,11 +1,10 @@
 # focus-sessions Specification
 
-
 ## Purpose
 
 Define el ciclo de vida de los bloques de enfoque y descanso para que la persona pueda trabajar por intervalos, pausarlos y recuperar su estado sin perder el historial de sesiones.
-## Requirements
 
+## Requirements
 
 ### Requirement: Duraciones configurables
 El sistema SHALL permitir configurar la duración del bloque de enfoque y del descanso en minutos, con valores enteros positivos, y conservar esos valores entre ejecuciones.

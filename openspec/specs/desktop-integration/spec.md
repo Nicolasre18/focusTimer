@@ -1,11 +1,10 @@
 # desktop-integration Specification
 
-
 ## Purpose
 
 Integrar la app en el escritorio de Windows para que esté disponible durante toda la jornada sin ocupar la pantalla, y conservar la configuración y los datos en una ubicación local conocida.
-## Requirements
 
+## Requirements
 
 ### Requirement: Icono en la bandeja
 El sistema SHALL mantener un icono en la bandeja del sistema con un menú para iniciar o pausar el enfoque, iniciar un descanso, abrir el panel y salir, y SHALL mostrar el tiempo restante en la información del icono.
