@@ -1,13 +1,25 @@
 # AGENTS.md — AI Engineering System
 
 ## 0. Project Context & Commands
-> **Nota:** Completa los valores entre corchetes con los datos reales de tu repositorio antes de desplegar.
 
-- **Stack:** 
-- **Architecture Style:** 
+> Current state: the Focus Timer MVP is implemented, reviewed, corrected and verified. OpenSpec specs are synced in `openspec/specs/` and the change is archived in `openspec/changes/archive/2026-11-26-add-focus-timer-mvp/`. QA results and environment limitations are recorded in `docs/qa.md`; architecture decisions in `docs/adr/`. No standalone linter is configured: `dotnet build` acts as the C#/XAML typechecker.
+
+- **Stack:** Windows 10/11, .NET 8, WPF with MVVM (`CommunityToolkit.Mvvm`), Win32 interop (foreground window, global hotkey, system tray, single-instance IPC, `WM_CLOSE`), SQLite via `Microsoft.Data.Sqlite`. Self-contained `win-x64` publish; data in `%LOCALAPPDATA%\FocusTimer\focus.db`.
+- **Architecture Style:** Four projects with dependency direction `App -> Infrastructure -> Core`; Core has no WPF, SQLite or Win32 dependencies. Ports and adapters, a small DI composition root in App, and MVVM in the UI.
 - **Key Paths:**
+  - `src/FocusTimer.Core/` — state machine, orchestration, ports and metrics.
+  - `src/FocusTimer.Infrastructure/` — SQLite persistence and Win32 adapters.
+  - `src/FocusTimer.App/` — WPF views/viewmodels, tray, hotkey, IPC, overlay and DI root.
+  - `tests/FocusTimer.Tests/` — xUnit tests (34).
+  - `tools/` — `smoke.ps1`, `ui-qa.ps1`, `ProbeHarness`.
+  - `docs/qa.md`, `docs/adr/`, `openspec/specs/`, `openspec/changes/archive/`.
 - **Verification Commands:**
-  
+  - `dotnet build FocusTimer.sln -c Release --nologo` (0 errors, 0 warnings)
+  - `dotnet test FocusTimer.sln --nologo` (34/34 passing)
+  - `openspec validate --all` (5 specs valid; `--strict` applies only to active changes)
+  - `dotnet publish src/FocusTimer.App -c Release -r win-x64 --self-contained true -o publish`
+  - `powershell -NoProfile -ExecutionPolicy Bypass -File tools/smoke.ps1`
+  - `powershell -NoProfile -ExecutionPolicy Bypass -File tools/ui-qa.ps1` (19/19 checks)
 
 ---
 
@@ -114,7 +126,7 @@ Follow existing architectural decisions. Before introducing a new pattern, abstr
 4. Estimate maintenance and cognitive complexity costs.
 5. Select the smallest appropriate design.
 
-- Document significant architectural choices in ADRs (`[docs/adr/]`). Do not create ADRs for trivial implementation details.
+- Document significant architectural choices in ADRs (`docs/adr/`). Do not create ADRs for trivial implementation details.
 - If a change invalidates an existing ADR, flag the affected ADR and request approval before proceeding.
 
 ---
