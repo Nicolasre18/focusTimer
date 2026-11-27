@@ -1,0 +1,57 @@
+<UserControl x:Class="FocusTimer.App.Views.FocusView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FocusTimer.App.Controls">
+    <Grid Margin="32,28">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.05*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Grid Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <controls:FocusDial Width="390" Height="390"
+                                Progress="{Binding Progress}"
+                                RemainingText="{Binding RemainingText}"
+                                Caption="{Binding StateLabel}"/>
+            <TextBlock Grid.Row="1" Text="TIEMPO RESTANTE · AJUSTADO AL RELOJ DEL SISTEMA"
+                       Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+        </Grid>
+
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="24,0,0,0" MaxWidth="420">
+            <TextBlock Text="{Binding StateLabel}" FontFamily="Bahnschrift,Segoe UI" FontSize="26"
+                       Foreground="{StaticResource Amber}"/>
+            <TextBlock Text="{Binding StateDetail}" Foreground="{StaticResource MutedText}"
+                       FontSize="14" TextWrapping="Wrap" Margin="0,8,0,26" MinHeight="38"/>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,24">
+                <StackPanel>
+                    <TextBlock Text="APLICACIÓN OBSERVADA" Style="{StaticResource Caption}"/>
+                    <TextBlock Text="{Binding ActiveProcess}" FontFamily="Bahnschrift,Segoe UI"
+                               FontSize="20" Foreground="{StaticResource Teal}" Margin="0,8,0,4"/>
+                    <TextBlock Text="{Binding ActiveTitle}" Foreground="{StaticResource MutedText}"
+                               FontSize="13" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <WrapPanel Margin="0,0,0,18">
+                <Button Content="Iniciar enfoque" Style="{StaticResource PrimaryButton}"
+                        Command="{Binding StartFocusCommand}" Margin="0,0,10,10"/>
+                <Button Content="Pausar" Style="{StaticResource SecondaryButton}"
+                        Command="{Binding PauseCommand}" Margin="0,0,10,10"/>
+                <Button Content="Reanudar" Style="{StaticResource SecondaryButton}"
+                        Command="{Binding ResumeCommand}" Margin="0,0,10,10"/>
+                <Button Content="Descansar" Style="{StaticResource SecondaryButton}"
+                        Command="{Binding StartBreakCommand}" Margin="0,0,10,10"/>
+                <Button Content="Detener" Style="{StaticResource SecondaryButton}"
+                        Command="{Binding StopCommand}" Margin="0,0,10,10"/>
+            </WrapPanel>
+
+            <TextBlock Text="Solo se observa el proceso y el título durante las sesiones. Sin capturas, teclado ni red."
+                       Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+        </StackPanel>
+    </Grid>
+</UserControl>
